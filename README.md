@@ -260,8 +260,8 @@ const stored = await client.getFile("email", "user@example.com", {
 // Download as a Blob, suitable for a browser download link
 const blob = await client.downloadFile("email", "user@example.com", file.fileuuid);
 
-// Replace the complete tag set on a file
-await client.replaceFileTags("email", "user@example.com", file.fileuuid, ["archived"]);
+// Change some of a file's tags
+await client.renameFileTag("email", "user@example.com", file.fileuuid, "pending-review", "archived");
 
 await client.deleteFile("email", "user@example.com", file.fileuuid);
 ```

@@ -26,6 +26,7 @@ interface FileOptions {
 interface FileSelector {
   fileuuid?: string;            // UUID of the file
   filename?: string;            // Name of the file; the newest match is returned
+  tag?: string;                 // Tag of the file; the newest match is returned
   raw?: boolean;                // Return decrypted bytes instead of base64 JSON
 }
 
@@ -112,6 +113,7 @@ interface TokenOptions {
   unique?: boolean;     // Whether to create a unique token for each request
   slidingtime?: string; // Time period for token validity (e.g., '1d', '1h')
   finaltime?: string;   // Absolute expiration time for the token
+  tags?: string[] | string; // Tags to attach to the token
 }
 
 interface PatchOperation {
@@ -458,8 +460,11 @@ export class DatabunkerproAPI {
     return this.makeRequest('AppdataCreate', data, requestMetadata);
   }
 
-  async getAppData(mode: string, identity: string, appname: string, requestMetadata: RequestMetadata | null = null): Promise<any> {
-    const data = { mode, identity, appname };
+  async getAppData(mode: string, identity: string, appname: string, version: number | null = null, requestMetadata: RequestMetadata | null = null): Promise<any> {
+    const data: any = { mode, identity, appname };
+    if (version !== null) {
+      data.version = version;
+    }
     return this.makeRequest('AppdataGet', data, requestMetadata);
   }
 
@@ -522,7 +527,7 @@ export class DatabunkerproAPI {
    */
   async getFile(mode: string, identity: string, options: FileSelector = {}, requestMetadata: RequestMetadata | null = null): Promise<any> {
     const data: any = { mode, identity };
-    for (const key of ['fileuuid', 'filename', 'raw'] as const) {
+    for (const key of ['fileuuid', 'filename', 'tag', 'raw'] as const) {
       if (options[key] !== undefined) {
         data[key] = options[key];
       }
@@ -559,18 +564,19 @@ export class DatabunkerproAPI {
     return this.makeRequest('FileListUserFiles', data, requestMetadata);
   }
 
-  /**
-   * Replaces the complete tag set on a file
-   * @param mode - User identification mode
-   * @param identity - User's identifier corresponding to the mode
-   * @param fileuuid - UUID of the file to retag
-   * @param tags - The complete replacement tag set
-   * @param requestMetadata - Additional metadata to include with the request
-   * @returns The normalised tag set now stored
-   */
-  async replaceFileTags(mode: string, identity: string, fileuuid: string, tags: string[] | string, requestMetadata: RequestMetadata | null = null): Promise<any> {
+  async addFileTags(mode: string, identity: string, fileuuid: string, tags: string[] | string, requestMetadata: RequestMetadata | null = null): Promise<any> {
     const data = { mode, identity, fileuuid, tags };
-    return this.makeRequest('FileReplaceTags', data, requestMetadata);
+    return this.makeRequest('FileAddTags', data, requestMetadata);
+  }
+
+  async deleteFileTags(mode: string, identity: string, fileuuid: string, tags: string[] | string, requestMetadata: RequestMetadata | null = null): Promise<any> {
+    const data = { mode, identity, fileuuid, tags };
+    return this.makeRequest('FileDeleteTags', data, requestMetadata);
+  }
+
+  async renameFileTag(mode: string, identity: string, fileuuid: string, tag: string, newtag: string, requestMetadata: RequestMetadata | null = null): Promise<any> {
+    const data = { mode, identity, fileuuid, tag, newtag };
+    return this.makeRequest('FileRenameTag', data, requestMetadata);
   }
 
   async deleteFile(mode: string, identity: string, fileuuid: string, requestMetadata: RequestMetadata | null = null): Promise<any> {
@@ -873,6 +879,18 @@ export class DatabunkerproAPI {
 
   async deleteToken(token: string, requestMetadata: RequestMetadata | null = null): Promise<any> {
     return this.makeRequest('TokenDelete', { token }, requestMetadata);
+  }
+
+  async addTokenTags(token: string, tags: string[] | string, requestMetadata: RequestMetadata | null = null): Promise<any> {
+    return this.makeRequest('TokenAddTags', { token, tags }, requestMetadata);
+  }
+
+  async deleteTokenTags(token: string, tags: string[] | string, requestMetadata: RequestMetadata | null = null): Promise<any> {
+    return this.makeRequest('TokenDeleteTags', { token, tags }, requestMetadata);
+  }
+
+  async renameTokenTag(token: string, tag: string, newtag: string, requestMetadata: RequestMetadata | null = null): Promise<any> {
+    return this.makeRequest('TokenRenameTag', { token, tag, newtag }, requestMetadata);
   }
 
   // Audit Management

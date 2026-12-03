@@ -14,6 +14,7 @@ interface FileOptions {
 interface FileSelector {
     fileuuid?: string;
     filename?: string;
+    tag?: string;
     raw?: boolean;
 }
 interface LegalBasisOptions {
@@ -89,6 +90,7 @@ interface TokenOptions {
     unique?: boolean;
     slidingtime?: string;
     finaltime?: string;
+    tags?: string[] | string;
 }
 interface PatchOperation {
     op: string;
@@ -192,7 +194,7 @@ export declare class DatabunkerproAPI {
     cancelUserRequest(requestuuid: string, options?: any, requestMetadata?: RequestMetadata | null): Promise<any>;
     approveUserRequest(requestuuid: string, options?: any, requestMetadata?: RequestMetadata | null): Promise<any>;
     createAppData(mode: string, identity: string, appname: string, appdata: any, requestMetadata?: RequestMetadata | null): Promise<any>;
-    getAppData(mode: string, identity: string, appname: string, requestMetadata?: RequestMetadata | null): Promise<any>;
+    getAppData(mode: string, identity: string, appname: string, version?: number | null, requestMetadata?: RequestMetadata | null): Promise<any>;
     updateAppData(mode: string, identity: string, appname: string, appdata: any, requestMetadata?: RequestMetadata | null): Promise<any>;
     requestAppDataUpdate(mode: string, identity: string, appname: string, appdata: any, requestMetadata?: RequestMetadata | null): Promise<any>;
     listAppDataNames(mode: string, identity: string, requestMetadata?: RequestMetadata | null): Promise<any>;
@@ -237,16 +239,9 @@ export declare class DatabunkerproAPI {
      * @returns The list of files, each with its tags
      */
     listUserFiles(mode: string, identity: string, tag?: string | null, requestMetadata?: RequestMetadata | null): Promise<any>;
-    /**
-     * Replaces the complete tag set on a file
-     * @param mode - User identification mode
-     * @param identity - User's identifier corresponding to the mode
-     * @param fileuuid - UUID of the file to retag
-     * @param tags - The complete replacement tag set
-     * @param requestMetadata - Additional metadata to include with the request
-     * @returns The normalised tag set now stored
-     */
-    replaceFileTags(mode: string, identity: string, fileuuid: string, tags: string[] | string, requestMetadata?: RequestMetadata | null): Promise<any>;
+    addFileTags(mode: string, identity: string, fileuuid: string, tags: string[] | string, requestMetadata?: RequestMetadata | null): Promise<any>;
+    deleteFileTags(mode: string, identity: string, fileuuid: string, tags: string[] | string, requestMetadata?: RequestMetadata | null): Promise<any>;
+    renameFileTag(mode: string, identity: string, fileuuid: string, tag: string, newtag: string, requestMetadata?: RequestMetadata | null): Promise<any>;
     deleteFile(mode: string, identity: string, fileuuid: string, requestMetadata?: RequestMetadata | null): Promise<any>;
     createLegalBasis(options: LegalBasisOptions, requestMetadata?: RequestMetadata | null): Promise<any>;
     updateLegalBasis(brief: string, options: LegalBasisUpdateOptions, requestMetadata?: RequestMetadata | null): Promise<any>;
@@ -371,6 +366,9 @@ export declare class DatabunkerproAPI {
     createTokensBulk(records: any[], options?: TokenOptions, requestMetadata?: RequestMetadata | null): Promise<any>;
     getToken(token: string, requestMetadata?: RequestMetadata | null): Promise<any>;
     deleteToken(token: string, requestMetadata?: RequestMetadata | null): Promise<any>;
+    addTokenTags(token: string, tags: string[] | string, requestMetadata?: RequestMetadata | null): Promise<any>;
+    deleteTokenTags(token: string, tags: string[] | string, requestMetadata?: RequestMetadata | null): Promise<any>;
+    renameTokenTag(token: string, tag: string, newtag: string, requestMetadata?: RequestMetadata | null): Promise<any>;
     listUserAuditEvents(mode: string, identity: string, offset?: number, limit?: number, requestMetadata?: RequestMetadata | null): Promise<any>;
     getAuditEvent(auditeventuuid: string, requestMetadata?: RequestMetadata | null): Promise<any>;
     /**
