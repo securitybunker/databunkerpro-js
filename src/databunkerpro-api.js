@@ -320,8 +320,11 @@ class DatabunkerproAPI {
     return this.makeRequest('AppdataCreate', data, requestMetadata);
   }
 
-  async getAppData(mode, identity, appname, requestMetadata = null) {
+  async getAppData(mode, identity, appname, version = null, requestMetadata = null) {
     const data = { mode, identity, appname };
+    if (version !== null) {
+      data.version = version;
+    }
     return this.makeRequest('AppdataGet', data, requestMetadata);
   }
 
@@ -392,7 +395,7 @@ class DatabunkerproAPI {
    */
   async getFile(mode, identity, options = {}, requestMetadata = null) {
     const data = { mode, identity };
-    for (const key of ['fileuuid', 'filename', 'raw']) {
+    for (const key of ['fileuuid', 'filename', 'tag', 'raw']) {
       if (options[key] !== undefined) {
         data[key] = options[key];
       }
@@ -429,18 +432,19 @@ class DatabunkerproAPI {
     return this.makeRequest('FileListUserFiles', data, requestMetadata);
   }
 
-  /**
-   * Replaces the complete tag set on a file
-   * @param {string} mode - User identification mode
-   * @param {string} identity - User's identifier corresponding to the mode
-   * @param {string} fileuuid - UUID of the file to retag
-   * @param {Array<string>|string} tags - The complete replacement tag set
-   * @param {Object} [requestMetadata=null] - Additional metadata to include with the request
-   * @returns {Promise<Object>} The normalised tag set now stored
-   */
-  async replaceFileTags(mode, identity, fileuuid, tags, requestMetadata = null) {
+  async addFileTags(mode, identity, fileuuid, tags, requestMetadata = null) {
     const data = { mode, identity, fileuuid, tags };
-    return this.makeRequest('FileReplaceTags', data, requestMetadata);
+    return this.makeRequest('FileAddTags', data, requestMetadata);
+  }
+
+  async deleteFileTags(mode, identity, fileuuid, tags, requestMetadata = null) {
+    const data = { mode, identity, fileuuid, tags };
+    return this.makeRequest('FileDeleteTags', data, requestMetadata);
+  }
+
+  async renameFileTag(mode, identity, fileuuid, tag, newtag, requestMetadata = null) {
+    const data = { mode, identity, fileuuid, tag, newtag };
+    return this.makeRequest('FileRenameTag', data, requestMetadata);
   }
 
   async deleteFile(mode, identity, fileuuid, requestMetadata = null) {
@@ -769,6 +773,18 @@ class DatabunkerproAPI {
 
   async deleteToken(token, requestMetadata = null) {
     return this.makeRequest('TokenDelete', { token }, requestMetadata);
+  }
+
+  async addTokenTags(token, tags, requestMetadata = null) {
+    return this.makeRequest('TokenAddTags', { token, tags }, requestMetadata);
+  }
+
+  async deleteTokenTags(token, tags, requestMetadata = null) {
+    return this.makeRequest('TokenDeleteTags', { token, tags }, requestMetadata);
+  }
+
+  async renameTokenTag(token, tag, newtag, requestMetadata = null) {
+    return this.makeRequest('TokenRenameTag', { token, tag, newtag }, requestMetadata);
   }
 
   // Audit Management

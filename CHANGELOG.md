@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
+### Added
+
+- `addFileTags`, `deleteFileTags` and `renameFileTag` change some of a file's tags.
+- `getFile` accepts a `tag` selector: the newest of the user's files carrying the tag.
+- `TokenOptions` has `tags`, for `createToken` and `createTokensBulk`.
+- `addTokenTags`, `deleteTokenTags` and `renameTokenTag` change some of a token's tags.
+
+### Changed
+
+- `getAppData` takes an optional `version`, like `getUser`. It comes before `requestMetadata`,
+  so callers that passed `requestMetadata` as the 4th argument must pass `null` first.
+
+### Removed
+
+- `replaceFileTags`: the server no longer offers `FileReplaceTags`. Use `addFileTags`,
+  `deleteFileTags` or `renameFileTag`.
+
 ## [1.1.0] - 2026-08-11
 
 First release published to npm. The version number continues the in-repo history —
