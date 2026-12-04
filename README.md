@@ -63,9 +63,10 @@ async function main() {
   const listing = await api.listUserFiles('email', 'john@jstest.com', 'kyc');
   console.log('Files tagged kyc:', listing.files.map(f => f.filename));
 
-  // Fetch the file back. Content returns base64-encoded in filedata.
+  // Fetch the file back. With full, content returns base64-encoded in filedata.
   const fetched = await api.getFile('email', 'john@jstest.com', {
-    fileuuid: file.fileuuid
+    fileuuid: file.fileuuid,
+    full: true
   });
   console.log('Decrypted:', Buffer.from(fetched.filedata, 'base64').toString());
 
@@ -252,9 +253,10 @@ console.log("Stored file:", file.fileuuid);
 // List a user's files, optionally filtered by a single tag
 const files = await client.listUserFiles("email", "user@example.com", "identity");
 
-// Fetch a file by uuid, or by filename (newest match wins)
+// Fetch a file by uuid, filename or tag (newest match wins); full adds the content
 const stored = await client.getFile("email", "user@example.com", {
-  fileuuid: file.fileuuid
+  fileuuid: file.fileuuid,
+  full: true
 });
 
 // Download as a Blob, suitable for a browser download link

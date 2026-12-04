@@ -15,7 +15,7 @@ interface FileSelector {
     fileuuid?: string;
     filename?: string;
     tag?: string;
-    raw?: boolean;
+    full?: boolean;
 }
 interface LegalBasisOptions {
     brief: string;
@@ -213,12 +213,12 @@ export declare class DatabunkerproAPI {
      */
     createFile(mode: string, identity: string, filename: string, filedata: string, options?: FileOptions, requestMetadata?: RequestMetadata | null): Promise<any>;
     /**
-     * Gets a user file, selected by fileuuid or filename
+     * Gets a user file, selected by fileuuid, filename or tag
      * @param mode - User identification mode
      * @param identity - User's identifier corresponding to the mode
-     * @param options - Selection options; at least one of fileuuid or filename is required
+     * @param options - Selection options; one of fileuuid, filename or tag is required
      * @param requestMetadata - Additional metadata to include with the request
-     * @returns The file content and metadata
+     * @returns The file metadata, and its content with full
      */
     getFile(mode: string, identity: string, options?: FileSelector, requestMetadata?: RequestMetadata | null): Promise<any>;
     /**
@@ -416,6 +416,7 @@ export declare class DatabunkerproAPI {
      */
     bulkListFilesByTag(unlockuuid: string, tag: string, offset?: number, limit?: number, requestMetadata?: RequestMetadata | null): Promise<any>;
     bulkListTokens(unlockuuid: string, tokens: string[], requestMetadata?: RequestMetadata | null): Promise<any>;
+    bulkListTokensByTag(unlockuuid: string, tag: string, offset?: number, limit?: number, requestMetadata?: RequestMetadata | null): Promise<any>;
     bulkDeleteTokens(unlockuuid: string, tokens: string[], requestMetadata?: RequestMetadata | null): Promise<any>;
     upsertSession(sessionuuid: string, sessiondata: any, options?: BasicOptions, requestMetadata?: RequestMetadata | null): Promise<any>;
     deleteSession(sessionuuid: string, requestMetadata?: RequestMetadata | null): Promise<any>;

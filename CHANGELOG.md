@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
+### Added
+
+- `bulkListTokensByTag` returns the tokens carrying a tag, with their values.
+- `getFile` accepts `full`, which adds the content in `filedata`.
+
+### Changed
+
+- `getFile` returns the file's metadata only unless `full` is set.
+- `downloadFile` calls `FileDownload`.
+
+### Removed
+
+- The `raw` option of `getFile`. Use `downloadFile` for the bytes.
+
 ## [1.2.0] - 2026-12-04
 
 ### Added
