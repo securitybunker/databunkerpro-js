@@ -27,7 +27,7 @@ interface FileSelector {
   fileuuid?: string;            // UUID of the file
   filename?: string;            // Name of the file; the newest match is returned
   tag?: string;                 // Tag of the file; the newest match is returned
-  raw?: boolean;                // Return decrypted bytes instead of base64 JSON
+  full?: boolean;               // Also return the content, base64-encoded in filedata
 }
 
 interface LegalBasisOptions {
@@ -518,16 +518,16 @@ export class DatabunkerproAPI {
   }
 
   /**
-   * Gets a user file, selected by fileuuid or filename
+   * Gets a user file, selected by fileuuid, filename or tag
    * @param mode - User identification mode
    * @param identity - User's identifier corresponding to the mode
-   * @param options - Selection options; at least one of fileuuid or filename is required
+   * @param options - Selection options; one of fileuuid, filename or tag is required
    * @param requestMetadata - Additional metadata to include with the request
-   * @returns The file content and metadata
+   * @returns The file metadata, and its content with full
    */
   async getFile(mode: string, identity: string, options: FileSelector = {}, requestMetadata: RequestMetadata | null = null): Promise<any> {
     const data: any = { mode, identity };
-    for (const key of ['fileuuid', 'filename', 'tag', 'raw'] as const) {
+    for (const key of ['fileuuid', 'filename', 'tag', 'full'] as const) {
       if (options[key] !== undefined) {
         data[key] = options[key];
       }
@@ -544,8 +544,8 @@ export class DatabunkerproAPI {
    * @returns The decrypted file content
    */
   async downloadFile(mode: string, identity: string, fileuuid: string, requestMetadata: RequestMetadata | null = null): Promise<Blob> {
-    const data = { mode, identity, fileuuid, raw: true };
-    return this.rawRequest('FileGet', data, requestMetadata);
+    const data = { mode, identity, fileuuid };
+    return this.rawRequest('FileDownload', data, requestMetadata);
   }
 
   /**
@@ -1065,6 +1065,11 @@ export class DatabunkerproAPI {
   async bulkListTokens(unlockuuid: string, tokens: string[], requestMetadata: RequestMetadata | null = null): Promise<any> {
     const data = { unlockuuid, tokens };
     return this.makeRequest('BulkListTokens', data, requestMetadata);
+  }
+
+  async bulkListTokensByTag(unlockuuid: string, tag: string, offset: number = 0, limit: number = 10, requestMetadata: RequestMetadata | null = null): Promise<any> {
+    const data = { unlockuuid, tag, offset, limit };
+    return this.makeRequest('BulkListTokensByTag', data, requestMetadata);
   }
 
   async bulkDeleteTokens(unlockuuid: string, tokens: string[], requestMetadata: RequestMetadata | null = null): Promise<any> {
